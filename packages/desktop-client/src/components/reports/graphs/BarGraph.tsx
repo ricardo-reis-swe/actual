@@ -38,6 +38,12 @@ import {
   hasRoomForCompactXAxis,
   truncateToCapacity,
 } from '#components/reports/compactXAxis';
+import {
+  COMPACT_Y_AXIS_FONT_SIZE,
+  COMPACT_Y_AXIS_LABEL_OVERHANG,
+  estimateCompactYAxisWidth,
+  hasRoomForCompactYAxis,
+} from '#components/reports/compactYAxis';
 import { Container } from '#components/reports/Container';
 import { getCustomTick } from '#components/reports/getCustomTick';
 import { numberFormatterTooltip } from '#components/reports/numberFormatter';
@@ -271,8 +277,8 @@ export function BarGraph({
     .map(c => c[balanceTypeOp])
     .reduce((acc, cur) => (Math.abs(cur) > Math.abs(acc) ? cur : acc), 0);
 
-  // The wide margin only makes room for the Y axis labels, which are not
-  // drawn in compact (dashboard) mode, so skip it there.
+  // The wide margin makes room for large Y axis labels. In compact (dashboard)
+  // mode the axis sizes itself to its labels, so skip it there.
   const leftMargin = !compact && Math.abs(largestValue) > 1000000 ? 20 : 0;
 
   return (
@@ -283,9 +289,17 @@ export function BarGraph({
       }}
     >
       {(width, height) => {
+        const showCompactYAxis =
+          compact && hasRoomForCompactYAxis(width, height);
+        const compactYAxisWidth = showCompactYAxis
+          ? estimateCompactYAxisWidth(
+              format(largestValue, 'financial-no-decimals'),
+            )
+          : 0;
+
         // Every bar gets a label, so each one has to fit under its own bar
         const labelCapacity = getCompactLabelCapacity(
-          width,
+          width - compactYAxisWidth,
           data[splitData]?.length ?? 0,
         );
         const showCompactXAxis =
@@ -304,10 +318,15 @@ export function BarGraph({
                 data={data[splitData]}
                 style={{ cursor: pointer }}
                 margin={{
-                  top: labelsMargin,
+                  top: showCompactYAxis
+                    ? COMPACT_Y_AXIS_LABEL_OVERHANG
+                    : labelsMargin,
                   right: 0,
                   left: leftMargin,
-                  bottom: 0,
+                  bottom:
+                    showCompactYAxis && !showCompactXAxis
+                      ? COMPACT_Y_AXIS_LABEL_OVERHANG
+                      : 0,
                 }}
               >
                 {showTooltip && (
@@ -324,7 +343,9 @@ export function BarGraph({
                     isAnimationActive={false}
                   />
                 )}
-                {!compact && <CartesianGrid strokeDasharray="3 3" />}
+                {(!compact || showCompactYAxis) && (
+                  <CartesianGrid strokeDasharray="3 3" vertical={!compact} />
+                )}
                 {compact ? (
                   <XAxis
                     dataKey={yAxis}
@@ -355,7 +376,7 @@ export function BarGraph({
                     tickLine={{ stroke: theme.pageText }}
                   />
                 )}
-                {!compact && (
+                {(!compact || showCompactYAxis) && (
                   <YAxis
                     tickFormatter={value =>
                       getCustomTick(
@@ -363,9 +384,13 @@ export function BarGraph({
                         privacyMode,
                       )
                     }
-                    tick={{ fill: theme.pageText }}
+                    tick={{
+                      fill: theme.pageText,
+                      ...(compact && { fontSize: COMPACT_Y_AXIS_FONT_SIZE }),
+                    }}
                     tickLine={{ stroke: theme.pageText }}
                     tickSize={0}
+                    {...(compact && { width: 'auto' })}
                   />
                 )}
                 {!compact && (

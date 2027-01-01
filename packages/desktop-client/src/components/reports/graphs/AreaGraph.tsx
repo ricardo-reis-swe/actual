@@ -24,6 +24,11 @@ import type { LabelProps } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
 import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  COMPACT_Y_AXIS_FONT_SIZE,
+  COMPACT_Y_AXIS_LABEL_OVERHANG,
+  hasRoomForCompactYAxis,
+} from '#components/reports/compactYAxis';
 import { Container } from '#components/reports/Container';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
@@ -259,8 +264,8 @@ export function AreaGraph({
 
   const off = gradientOffset();
 
-  // The wide margin only makes room for the Y axis labels, which are not
-  // drawn in compact (dashboard) mode, so skip it there.
+  // The wide margin makes room for large Y axis labels. In compact (dashboard)
+  // mode the axis sizes itself to its labels, so skip it there.
   const leftMargin = !compact && Math.abs(absDataMax) > 1000000 ? 20 : 0;
   return (
     <Container
@@ -280,13 +285,16 @@ export function AreaGraph({
               data={data.intervalData}
               style={{ cursor: pointer }}
               margin={{
-                top: 0,
+                top:
+                  compact && hasRoomForCompactYAxis(width, height)
+                    ? COMPACT_Y_AXIS_LABEL_OVERHANG
+                    : 0,
                 right: labelsMargin,
                 left: leftMargin,
                 bottom: 10,
               }}
             >
-              {compact ? null : (
+              {(!compact || hasRoomForCompactYAxis(width, height)) && (
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
               )}
               {compact ? null : (
@@ -296,7 +304,7 @@ export function AreaGraph({
                   tickLine={{ stroke: theme.pageText }}
                 />
               )}
-              {compact ? null : (
+              {(!compact || hasRoomForCompactYAxis(width, height)) && (
                 <YAxis
                   dataKey={balanceTypeOp}
                   domain={[
@@ -304,9 +312,13 @@ export function AreaGraph({
                     viewLabels ? labelsMax : 'auto',
                   ]}
                   tickFormatter={tickFormatter}
-                  tick={{ fill: theme.pageText }}
+                  tick={{
+                    fill: theme.pageText,
+                    ...(compact && { fontSize: COMPACT_Y_AXIS_FONT_SIZE }),
+                  }}
                   tickLine={{ stroke: theme.pageText }}
                   tickSize={0}
+                  {...(compact && { width: 'auto' })}
                 />
               )}
               {showTooltip && (

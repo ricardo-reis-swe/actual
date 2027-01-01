@@ -30,6 +30,10 @@ import {
   COMPACT_X_AXIS_TICK_SIZE,
   hasRoomForCompactXAxis,
 } from '#components/reports/compactXAxis';
+import {
+  COMPACT_Y_AXIS_FONT_SIZE,
+  hasRoomForCompactYAxis,
+} from '#components/reports/compactYAxis';
 import { Container } from '#components/reports/Container';
 import { getCustomTick } from '#components/reports/getCustomTick';
 import { numberFormatterTooltip } from '#components/reports/numberFormatter';
@@ -190,8 +194,8 @@ export function LineGraph({
     .map(c => c[balanceTypeOp])
     .reduce((acc, cur) => (Math.abs(cur) > Math.abs(acc) ? cur : acc), 0);
 
-  // The wide margin only makes room for the Y axis labels, which are not
-  // drawn in compact (dashboard) mode, so skip it there. The base margin
+  // The wide margin makes room for large Y axis labels. In compact (dashboard)
+  // mode the axis sizes itself to its labels, so skip it there. The base margin
   // of 5 stays so the line and dots don't clip at the left edge.
   const leftMargin = !compact && Math.abs(largestValue) > 1000000 ? 20 : 5;
 
@@ -259,7 +263,9 @@ export function LineGraph({
                   isAnimationActive={false}
                 />
               )}
-              {!compact && <CartesianGrid strokeDasharray="3 3" />}
+              {(!compact || hasRoomForCompactYAxis(width, height)) && (
+                <CartesianGrid strokeDasharray="3 3" vertical={!compact} />
+              )}
               <XAxis
                 dataKey="date"
                 hide={compact && !hasRoomForCompactXAxis(height)}
@@ -276,7 +282,7 @@ export function LineGraph({
                 }}
                 tickLine={{ stroke: theme.pageText }}
               />
-              {!compact && (
+              {(!compact || hasRoomForCompactYAxis(width, height)) && (
                 <YAxis
                   tickFormatter={value =>
                     getCustomTick(
@@ -284,9 +290,14 @@ export function LineGraph({
                       privacyMode,
                     )
                   }
-                  tick={{ fill: theme.pageText }}
+                  tick={{
+                    fill: theme.pageText,
+                    ...(compact && { fontSize: COMPACT_Y_AXIS_FONT_SIZE }),
+                  }}
                   tickLine={{ stroke: theme.pageText }}
                   tickSize={0}
+                  // Keeps the labels clear of the dots that sit on the axis
+                  {...(compact && { width: 'auto', tickMargin: 6 })}
                 />
               )}
               {trendLines.map(t => (

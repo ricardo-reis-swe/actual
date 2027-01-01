@@ -64,6 +64,7 @@
     "#components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations": "./src/components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations.ts",
     "#components/reports/chart-theme": "./src/components/reports/chart-theme.ts",
     "#components/reports/compactXAxis": "./src/components/reports/compactXAxis.ts",
+    "#components/reports/compactYAxis": "./src/components/reports/compactYAxis.ts",
     "#components/reports/constants": "./src/components/reports/constants.ts",
     "#components/reports/disabledList": "./src/components/reports/disabledList.ts",
     "#components/reports/dateRangePresets": "./src/components/reports/dateRangePresets.ts",

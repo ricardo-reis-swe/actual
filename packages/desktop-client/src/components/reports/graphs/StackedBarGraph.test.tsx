@@ -35,7 +35,9 @@ vi.mock('recharts', () => ({
   CartesianGrid: () => null,
   LabelList: () => null,
   XAxis: () => null,
-  YAxis: () => null,
+  YAxis: ({ tickFormatter }: { tickFormatter: (value: number) => string }) => (
+    <div data-testid="y-axis">{tickFormatter(123_400)}</div>
+  ),
   Tooltip: ({
     content,
   }: {
@@ -213,5 +215,13 @@ describe('StackedBarGraph left margin', () => {
       'data-left-margin',
       '0',
     );
+  });
+});
+
+describe('StackedBarGraph Y axis', () => {
+  it('labels the scale on dashboard cards with enough room', () => {
+    renderTooltip([makeEntry('Food', 1000)], { compact: true });
+
+    expect(screen.getByTestId('y-axis')).toHaveTextContent('1,234');
   });
 });
