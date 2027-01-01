@@ -211,6 +211,7 @@ export function GetCardData({
         style={{ height: 'auto', flex: 1 }}
         intervalsCount={data.filteredIntervalCount ?? intervals.length}
         showTrendLines={report.showTrendLines}
+        showCompactYAxis={report.showYAxis}
         showTooltip={!isNarrowWidth && showTooltip}
       />
     </ErrorBoundary>

@@ -43,6 +43,7 @@ Under Options, reports behavior can be changed
   - Transfers: include all transfers across on budget account. Transfers from on budget to off budget are not counted.
   - Off budget: include all transactions in off budget accounts. Transfers from on budget to off budget are not counted.
 - `Show uncategorized` will show transactions which have not been assigned a category.
+- `Show Y axis on dashboard` will show the scale and gridlines on the report's dashboard card when the card is large enough. It does not apply to data tables and donut graphs.
 
 Single Categories or entire Groups can be excluded from the Report by using the list on the bottom left side.
 Grayed out options in dropdown menus are not yet available for the chosen report.

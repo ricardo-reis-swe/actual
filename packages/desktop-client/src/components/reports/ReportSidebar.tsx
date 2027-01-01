@@ -65,6 +65,7 @@ type ReportSidebarProps = {
   ) => void;
   setTrimIntervals: (value: CustomReportEntity['trimIntervals']) => void;
   setShowTrendLines: (value: CustomReportEntity['showTrendLines']) => void;
+  setShowYAxis: (value: CustomReportEntity['showYAxis']) => void;
   setIncludeCurrentInterval: (
     value: CustomReportEntity['includeCurrentInterval'],
   ) => void;
@@ -107,6 +108,7 @@ export function ReportSidebar({
   setShowUncategorized,
   setTrimIntervals,
   setShowTrendLines,
+  setShowYAxis,
   setSelectedCategories,
   onChangeDates,
   onReportChange,
@@ -546,6 +548,9 @@ export function ReportSidebar({
                     !customReportItems.showTrendLines,
                   );
                   setShowTrendLines(!customReportItems.showTrendLines);
+                } else if (type === 'show-y-axis') {
+                  setSessionReport('showYAxis', !customReportItems.showYAxis);
+                  setShowYAxis(!customReportItems.showYAxis);
                 }
               }}
               items={[
@@ -594,6 +599,17 @@ export function ReportSidebar({
                   tooltip: t('Add a trend line per series (line graphs only)'),
                   toggle: customReportItems.showTrendLines,
                   disabled: customReportItems.graphType !== 'LineGraph',
+                },
+                {
+                  name: 'show-y-axis',
+                  text: t('Show Y axis on dashboard'),
+                  tooltip: t(
+                    'Show the scale on the dashboard card when there is room for it',
+                  ),
+                  toggle: customReportItems.showYAxis,
+                  disabled: ['TableGraph', 'DonutGraph'].includes(
+                    customReportItems.graphType,
+                  ),
                 },
               ]}
             />

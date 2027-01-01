@@ -203,6 +203,7 @@ type AreaGraphProps = {
   viewLabels: boolean;
   showHiddenCategories?: boolean;
   showOffBudget?: boolean;
+  showCompactYAxis?: boolean;
   showTooltip?: boolean;
 };
 
@@ -215,6 +216,7 @@ export function AreaGraph({
   viewLabels,
   showHiddenCategories = false,
   showOffBudget = false,
+  showCompactYAxis = false,
   showTooltip = true,
 }: AreaGraphProps) {
   const format = useFormat();
@@ -267,6 +269,9 @@ export function AreaGraph({
   // The wide margin makes room for large Y axis labels. In compact (dashboard)
   // mode the axis sizes itself to its labels, so skip it there.
   const leftMargin = !compact && Math.abs(absDataMax) > 1000000 ? 20 : 0;
+
+  const hasCompactYAxis = (width: number, height: number) =>
+    compact && showCompactYAxis && hasRoomForCompactYAxis(width, height);
   return (
     <Container
       style={{
@@ -285,16 +290,15 @@ export function AreaGraph({
               data={data.intervalData}
               style={{ cursor: pointer }}
               margin={{
-                top:
-                  compact && hasRoomForCompactYAxis(width, height)
-                    ? COMPACT_Y_AXIS_LABEL_OVERHANG
-                    : 0,
+                top: hasCompactYAxis(width, height)
+                  ? COMPACT_Y_AXIS_LABEL_OVERHANG
+                  : 0,
                 right: labelsMargin,
                 left: leftMargin,
                 bottom: 10,
               }}
             >
-              {(!compact || hasRoomForCompactYAxis(width, height)) && (
+              {(!compact || hasCompactYAxis(width, height)) && (
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
               )}
               {compact ? null : (
@@ -304,7 +308,7 @@ export function AreaGraph({
                   tickLine={{ stroke: theme.pageText }}
                 />
               )}
-              {(!compact || hasRoomForCompactYAxis(width, height)) && (
+              {(!compact || hasCompactYAxis(width, height)) && (
                 <YAxis
                   dataKey={balanceTypeOp}
                   domain={[

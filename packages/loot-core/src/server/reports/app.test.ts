@@ -37,6 +37,7 @@ const report: CustomReportEntity = {
   showUncategorized: true,
   trimIntervals: false,
   showTrendLines: false,
+  showYAxis: false,
   graphType: 'TableGraph',
   conditions: [],
   conditionsOp: 'and',
@@ -62,7 +63,7 @@ async function writeDashboardReport(meta: unknown) {
   );
 }
 
-describe('custom report tag scope mapping', () => {
+describe('custom report mapping', () => {
   beforeEach(async () => {
     await global.emptyDatabase()();
     await loadMappings();
@@ -111,6 +112,16 @@ describe('custom report tag scope mapping', () => {
     const [clearedReport] = await reportApp.handlers['report/get']();
     expect(clearedReport.tagScope).toBeUndefined();
     expect(clearedReport.metadata).toEqual({ presentation: 'compact' });
+  });
+
+  it('saves whether the dashboard card shows its Y axis', async () => {
+    await db.insertWithSchema(
+      'custom_reports',
+      reportModel.fromJS({ ...report, showYAxis: true }),
+    );
+
+    const [savedReport] = await reportApp.handlers['report/get']();
+    expect(savedReport.showYAxis).toBe(true);
   });
 
   it('loads reports that have no metadata', async () => {

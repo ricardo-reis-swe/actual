@@ -163,6 +163,7 @@ type LineGraphProps = {
   showHiddenCategories?: boolean;
   showOffBudget?: boolean;
   showTrendLines?: boolean;
+  showCompactYAxis?: boolean;
   showTooltip?: boolean;
   interval?: string;
 };
@@ -177,6 +178,7 @@ export function LineGraph({
   showHiddenCategories,
   showOffBudget,
   showTrendLines = false,
+  showCompactYAxis = false,
   showTooltip = true,
   interval,
 }: LineGraphProps) {
@@ -198,6 +200,9 @@ export function LineGraph({
   // mode the axis sizes itself to its labels, so skip it there. The base margin
   // of 5 stays so the line and dots don't clip at the left edge.
   const leftMargin = !compact && Math.abs(largestValue) > 1000000 ? 20 : 5;
+
+  const hasCompactYAxis = (width: number, height: number) =>
+    compact && showCompactYAxis && hasRoomForCompactYAxis(width, height);
 
   const trendLines = showTrendLines
     ? computeTrendLines(data.intervalData, data.legend)
@@ -263,7 +268,7 @@ export function LineGraph({
                   isAnimationActive={false}
                 />
               )}
-              {(!compact || hasRoomForCompactYAxis(width, height)) && (
+              {(!compact || hasCompactYAxis(width, height)) && (
                 <CartesianGrid strokeDasharray="3 3" vertical={!compact} />
               )}
               <XAxis
@@ -282,7 +287,7 @@ export function LineGraph({
                 }}
                 tickLine={{ stroke: theme.pageText }}
               />
-              {(!compact || hasRoomForCompactYAxis(width, height)) && (
+              {(!compact || hasCompactYAxis(width, height)) && (
                 <YAxis
                   tickFormatter={value =>
                     getCustomTick(

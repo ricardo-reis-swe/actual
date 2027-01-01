@@ -75,7 +75,10 @@ function makeEntry(name: string, value: number): TooltipEntry {
 
 // recharts hands the payload over in reverse order, and the tooltip reverses
 // it back, so the payload here is written last-category-first
-function renderTooltip(entries: TooltipEntry[], { compact = true } = {}) {
+function renderTooltip(
+  entries: TooltipEntry[],
+  { compact = true, showCompactYAxis = false } = {},
+) {
   tooltipPayload = entries.slice(0).reverse();
 
   render(
@@ -95,6 +98,7 @@ function renderTooltip(entries: TooltipEntry[], { compact = true } = {}) {
           filters={[]}
           groupBy="Category"
           compact={compact}
+          showCompactYAxis={showCompactYAxis}
           viewLabels={false}
           balanceTypeOp="totalDebts"
         />
@@ -219,9 +223,21 @@ describe('StackedBarGraph left margin', () => {
 });
 
 describe('StackedBarGraph Y axis', () => {
-  it('labels the scale on dashboard cards with enough room', () => {
-    renderTooltip([makeEntry('Food', 1000)], { compact: true });
+  it('labels the scale on dashboard cards when turned on', () => {
+    renderTooltip([makeEntry('Food', 1000)], { showCompactYAxis: true });
 
     expect(screen.getByTestId('y-axis')).toHaveTextContent('1,234');
+  });
+
+  it('leaves the scale off dashboard cards by default', () => {
+    renderTooltip([makeEntry('Food', 1000)]);
+
+    expect(screen.queryByTestId('y-axis')).not.toBeInTheDocument();
+  });
+
+  it('always labels the scale on the full report', () => {
+    renderTooltip([makeEntry('Food', 1000)], { compact: false });
+
+    expect(screen.getByTestId('y-axis')).toBeInTheDocument();
   });
 });

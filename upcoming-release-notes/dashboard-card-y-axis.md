@@ -3,4 +3,4 @@ category: Enhancements
 authors: [ricardo-reis-swe]
 ---
 
-Show the vertical axis and gridlines on custom report cards when there is room for them
+Add an option to show the vertical axis and gridlines on custom report dashboard cards

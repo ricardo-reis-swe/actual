@@ -232,6 +232,7 @@ type BarGraphProps = {
   viewLabels: boolean;
   showHiddenCategories?: boolean;
   showOffBudget?: boolean;
+  showCompactYAxis?: boolean;
   showTooltip?: boolean;
 };
 
@@ -245,6 +246,7 @@ export function BarGraph({
   viewLabels,
   showHiddenCategories,
   showOffBudget,
+  showCompactYAxis = false,
   showTooltip = true,
 }: BarGraphProps) {
   const animationProps = useRechartsAnimation();
@@ -289,9 +291,9 @@ export function BarGraph({
       }}
     >
       {(width, height) => {
-        const showCompactYAxis =
-          compact && hasRoomForCompactYAxis(width, height);
-        const compactYAxisWidth = showCompactYAxis
+        const hasCompactYAxis =
+          compact && showCompactYAxis && hasRoomForCompactYAxis(width, height);
+        const compactYAxisWidth = hasCompactYAxis
           ? estimateCompactYAxisWidth(
               format(largestValue, 'financial-no-decimals'),
             )
@@ -318,13 +320,13 @@ export function BarGraph({
                 data={data[splitData]}
                 style={{ cursor: pointer }}
                 margin={{
-                  top: showCompactYAxis
+                  top: hasCompactYAxis
                     ? COMPACT_Y_AXIS_LABEL_OVERHANG
                     : labelsMargin,
                   right: 0,
                   left: leftMargin,
                   bottom:
-                    showCompactYAxis && !showCompactXAxis
+                    hasCompactYAxis && !showCompactXAxis
                       ? COMPACT_Y_AXIS_LABEL_OVERHANG
                       : 0,
                 }}
@@ -343,7 +345,7 @@ export function BarGraph({
                     isAnimationActive={false}
                   />
                 )}
-                {(!compact || showCompactYAxis) && (
+                {(!compact || hasCompactYAxis) && (
                   <CartesianGrid strokeDasharray="3 3" vertical={!compact} />
                 )}
                 {compact ? (
@@ -376,7 +378,7 @@ export function BarGraph({
                     tickLine={{ stroke: theme.pageText }}
                   />
                 )}
-                {(!compact || showCompactYAxis) && (
+                {(!compact || hasCompactYAxis) && (
                   <YAxis
                     tickFormatter={value =>
                       getCustomTick(

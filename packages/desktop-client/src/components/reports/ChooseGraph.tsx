@@ -31,6 +31,7 @@ type ChooseGraphProps = {
   showHiddenCategories?: boolean;
   showOffBudget?: boolean;
   showTrendLines?: boolean;
+  showCompactYAxis?: boolean;
   showTooltip?: boolean;
   intervalsCount: number;
 };
@@ -50,6 +51,7 @@ export function ChooseGraph({
   showHiddenCategories = false,
   showOffBudget = false,
   showTrendLines = false,
+  showCompactYAxis = false,
   showTooltip = true,
   intervalsCount,
 }: ChooseGraphProps) {
@@ -110,6 +112,7 @@ export function ChooseGraph({
         viewLabels={viewLabels}
         showHiddenCategories={showHiddenCategories}
         showOffBudget={showOffBudget}
+        showCompactYAxis={showCompactYAxis}
         showTooltip={showTooltip}
       />
     );
@@ -126,6 +129,7 @@ export function ChooseGraph({
         viewLabels={viewLabels}
         showHiddenCategories={showHiddenCategories}
         showOffBudget={showOffBudget}
+        showCompactYAxis={showCompactYAxis}
         showTooltip={showTooltip}
       />
     );
@@ -167,6 +171,7 @@ export function ChooseGraph({
         showHiddenCategories={showHiddenCategories}
         showOffBudget={showOffBudget}
         showTrendLines={showTrendLines}
+        showCompactYAxis={showCompactYAxis}
         showTooltip={showTooltip}
         interval={interval}
       />
@@ -184,6 +189,7 @@ export function ChooseGraph({
         groupBy={groupBy}
         showHiddenCategories={showHiddenCategories}
         showOffBudget={showOffBudget}
+        showCompactYAxis={showCompactYAxis}
         showTooltip={showTooltip}
         interval={interval}
       />

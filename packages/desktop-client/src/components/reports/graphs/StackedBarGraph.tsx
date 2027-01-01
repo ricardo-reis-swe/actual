@@ -207,6 +207,7 @@ type StackedBarGraphProps = {
   balanceTypeOp: balanceTypeOpType;
   showHiddenCategories?: boolean;
   showOffBudget?: boolean;
+  showCompactYAxis?: boolean;
   showTooltip?: boolean;
   interval?: string;
 };
@@ -221,6 +222,7 @@ export function StackedBarGraph({
   balanceTypeOp,
   showHiddenCategories,
   showOffBudget,
+  showCompactYAxis = false,
   showTooltip = true,
   interval,
 }: StackedBarGraphProps) {
@@ -244,6 +246,9 @@ export function StackedBarGraph({
   // mode the axis sizes itself to its labels, so skip it there.
   const leftMargin = !compact && Math.abs(largestValue) > 1000000 ? 20 : 0;
 
+  const hasCompactYAxis = (width: number, height: number) =>
+    compact && showCompactYAxis && hasRoomForCompactYAxis(width, height);
+
   return (
     <Container
       style={{
@@ -260,10 +265,9 @@ export function StackedBarGraph({
               height={height}
               data={data.intervalData}
               margin={{
-                top:
-                  compact && hasRoomForCompactYAxis(width, height)
-                    ? COMPACT_Y_AXIS_LABEL_OVERHANG
-                    : 0,
+                top: hasCompactYAxis(width, height)
+                  ? COMPACT_Y_AXIS_LABEL_OVERHANG
+                  : 0,
                 right: 0,
                 left: leftMargin,
                 // The compact axis brings its own spacing below the bars
@@ -303,10 +307,10 @@ export function StackedBarGraph({
                 }}
                 tickLine={{ stroke: theme.pageText }}
               />
-              {(!compact || hasRoomForCompactYAxis(width, height)) && (
+              {(!compact || hasCompactYAxis(width, height)) && (
                 <CartesianGrid strokeDasharray="3 3" vertical={!compact} />
               )}
-              {(!compact || hasRoomForCompactYAxis(width, height)) && (
+              {(!compact || hasCompactYAxis(width, height)) && (
                 <YAxis
                   tickFormatter={value =>
                     getCustomTick(
